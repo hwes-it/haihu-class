@@ -127,7 +127,7 @@ test('戰報卡片：有剛好學事件才多一區，純文字摘要另起一�
   assert.doesNotMatch(classOnly.text, /剛好學/);
 });
 
-test('班級小管家前端：排隊的每一筆事件都帶 app: class', () => {
+test('海湖版前端：UsageNotify 已停用，不排隊不送出', () => {
   const localStorage = new Storage();
   const ctx = {
     localStorage, sessionStorage: new Storage(), location: { href: 'https://cagoooo.github.io/class/classnew.html' },
@@ -142,9 +142,7 @@ test('班級小管家前端：排隊的每一筆事件都帶 app: class', () => 
   ctx.UsageNotify.error('測試錯誤', 'ctx');
   ctx.UsageNotify.classCreate('502自然', 'class-502-1');
   ctx.UsageNotify.pet('hatch', { classId: '601', count: 1 });
-  const queue = JSON.parse(localStorage.getItem('un_queue_v1'));
-  assert.ok(queue.length >= 3);
-  queue.forEach((ev) => assert.equal(ev.app, 'class', ev.type));
+  assert.equal(localStorage.getItem('un_queue_v1'), null);
 });
 
 console.log(`\n✅ 通知來源系統測試通過：${passed} 項`);

@@ -31,7 +31,7 @@ test('寵物事件模型只保留白名單欄位與安全數值', () => {
     assert.ok(PET_EVENT_TYPES.has('pet_settings'));
 });
 
-test('UsageNotify.pet、petError 與同步衝突各自進入持久佇列', () => {
+test('海湖版 UsageNotify 已停用：不寫佇列、不送出', () => {
     const localStorage = new Storage();
     const sessionStorage = new Storage();
     const ctx = {
@@ -49,21 +49,7 @@ test('UsageNotify.pet、petError 與同步衝突各自進入持久佇列', () =>
     ctx.UsageNotify.syncConflict('另一台裝置已更新此班', { classId: '601', feature: 'pet' });
     ctx.UsageNotify.syncConflict('不應重複送出', { classId: '601', feature: 'pet' });
     ctx.UsageNotify.classCreate('502自然', 'class-502-1');
-    const queue = JSON.parse(localStorage.getItem('un_queue_v1'));
-    assert.equal(queue.length, 4);
-    assert.equal(queue[0].type, 'pet_hatch');
-    assert.equal(queue[0].count, 2);
-    assert.equal(queue[0].studentName, undefined);
-    assert.equal(queue[1].type, 'error');
-    assert.equal(queue[1].feature, 'pet');
-    assert.equal(queue[1].operation, 'settings');
-    assert.equal(queue[1].failureStage, 'storage');
-    assert.equal(queue[2].type, 'sync_conflict');
-    assert.equal(queue[2].message, '另一台裝置已更新此班');
-    assert.equal(queue[2].failureStage, 'sync-conflict');
-    assert.equal(queue[2].operation, 'cloud_sync');
-    assert.equal(queue[3].type, 'class_create');
-    assert.equal(queue[3].classId, 'class-502-1');
+    assert.equal(localStorage.getItem('un_queue_v1'), null);
 });
 
 console.log(`✅ 寵物 webhook 通知測試通過：${passed} 項`);

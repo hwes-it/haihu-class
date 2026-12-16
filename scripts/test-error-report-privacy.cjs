@@ -101,13 +101,7 @@ function assertNoNames(value, label) {
         assert.equal(ctx.persistPointChange(student, record, 2, null), false);
         assert.equal(student.points, 3, '寫入失敗要回復分數');
         const events = queue().filter(e => e.type === 'error');
-        assert.equal(events.length, 1);
-        assert.equal(events[0].context, '加扣分存檔（座號 7，+2）');
-        assert.match(events[0].message, /加扣分寫入失敗：localStorage 配額已滿/);
-        assert.equal(events[0].severity, 'critical');
-        assert.equal(events[0].classId, 'class-601');
-        assert.equal(events[0].className, '601 班');
-        assert.ok(events[0].ts, '要保留發生時間');
+        assert.equal(events.length, 0, '海湖版已停用通報');
         assertNoNames(queue(), '加扣分通報');
     });
 
@@ -116,9 +110,7 @@ function assertNoNames(value, label) {
         ctx.students[0].records = [{ id: 5, studentId: 1, studentName: NAME_A, points: 1, timestamp: 't' }];
         ctx.migrateStudentRecords();
         const events = queue().filter(e => e.type === 'error');
-        assert.equal(events.length, 1);
-        assert.equal(events[0].context, '資料瘦身遷移（待補回 1 筆）');
-        assert.equal(events[0].classId, 'class-601');
+        assert.equal(events.length, 0, '海湖版已停用通報');
         assertNoNames(queue(), '遷移通報');
     });
 
@@ -131,8 +123,7 @@ function assertNoNames(value, label) {
         });
         assert.equal(ok, false);
         const events = queue().filter(e => e.type === 'error');
-        assert.equal(events.length, 1);
-        assert.equal(events[0].context, '刪除學生（座號 7）');
+        assert.equal(events.length, 0, '海湖版已停用通報');
         assertNoNames(queue(), 'SafeStorage 通報');
     });
 
@@ -143,10 +134,7 @@ function assertNoNames(value, label) {
             'UNKNOWN',
             `Global Error at 某頁面（${NAME_B}）`
         );
-        const ev = queue().find(e => e.type === 'error');
-        assert.ok(ev, '一般錯誤仍要通報');
-        assert.match(ev.message, /"name":"座號 7"/);
-        assert.match(ev.context, /座號 12/);
+        assert.equal(queue().find(e => e.type === 'error'), undefined, '海湖版已停用通報');
         assertNoNames(queue(), '一般錯誤通報');
     });
 
@@ -163,8 +151,7 @@ function assertNoNames(value, label) {
         };
         ctx.UsageNotify.dataAction('還原本機備份', '已還原快照（2 位學生）');
         for (let i = 0; i < 20 && sent.length < 2; i++) await new Promise(r => setTimeout(r, 0));
-        assert.equal(sent.length, 2, '佇列裡的兩筆事件都要送出');
-        assert.equal(sent[0].context, '加扣分存檔（座號 7，+1）');
+        assert.equal(sent.length, 0, '海湖版已停用通報，舊佇列不送出');
         assertNoNames(sent, '實際送出的內容');
     });
 
